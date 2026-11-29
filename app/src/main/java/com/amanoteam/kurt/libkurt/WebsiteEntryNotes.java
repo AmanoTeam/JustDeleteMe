@@ -2676,6 +2676,9 @@ public class WebsiteEntryNotes {
 		R.string.entry_notes_0xa6a,
 		R.string.entry_notes_0xa6b,
 		R.string.entry_notes_0xa6c,
+		R.string.entry_notes_0xa6d,
+		R.string.entry_notes_0xa6e,
+		R.string.entry_notes_0xa6f,
 
 	};
 	
