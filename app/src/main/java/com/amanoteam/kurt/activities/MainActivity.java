@@ -6,11 +6,15 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.OnBackPressedDispatcher;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
@@ -29,13 +33,13 @@ import androidx.preference.PreferenceManager;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.behavior.HideViewOnScrollBehavior;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import com.amanoteam.kurt.R;
 import com.amanoteam.kurt.databinding.ActivityMainBinding;
 import com.amanoteam.kurt.models.KurtViewModel;
 import com.amanoteam.kurt.utilities.PackageUtils;
+import com.amanoteam.kurt.widgets.SearchBar;
 
 public class MainActivity extends AppCompatActivity {
 	
@@ -46,6 +50,17 @@ public class MainActivity extends AppCompatActivity {
 	
 	private AppBarLayout appBarLayout = null;
 	private BottomNavigationView bottomNavigationView = null;
+	
+	private SearchBar searchBar = null;
+	
+	private int currentDestinationId = View.NO_ID;
+	
+	private final OnBackPressedCallback closeSearchCallback = new OnBackPressedCallback(false) {
+		@Override
+		public void handleOnBackPressed() {
+			searchBar.close();
+		}
+	};
 	
 	private OnSharedPreferenceChangeListener onSharedPreferenceChangeListener = (final SharedPreferences settings, final String key) -> {
 		if (key.equals("appTheme")) {
@@ -65,29 +80,10 @@ public class MainActivity extends AppCompatActivity {
 		
 		bottomNavigationView = binding.bottomNavigation;
 		
-		final FloatingActionButton button = findViewById(R.id.floating_action_button);
-		
 		final CoordinatorLayout.LayoutParams bottomNavigationLayout = (CoordinatorLayout.LayoutParams) bottomNavigationView.getLayoutParams();
-		final CoordinatorLayout.LayoutParams floatingActionButtonLayout = (CoordinatorLayout.LayoutParams) button.getLayoutParams();
 		
 		@SuppressWarnings("unchecked")
 		final HideViewOnScrollBehavior<BottomNavigationView> bottomNavigationBehavior = (HideViewOnScrollBehavior<BottomNavigationView>) bottomNavigationLayout.getBehavior();
-		
-		@SuppressWarnings("unchecked")
-		final HideViewOnScrollBehavior<FloatingActionButton> floatingActionButtonBehavior = (HideViewOnScrollBehavior<FloatingActionButton>) floatingActionButtonLayout.getBehavior();
-		
-		bottomNavigationView.addOnLayoutChangeListener((final View view, final int left, final int top, final int right, final int bottom, final int oldLeft, final int oldTop, final int oldRight, final int oldBottom) -> {
-			final int currentHeight = view.getHeight();
-			final int previousHeight = oldBottom - oldTop;
-			
-			if (currentHeight == previousHeight) {
-				return;
-			}
-			
-			floatingActionButtonLayout.bottomMargin += currentHeight - previousHeight;
-			
-			button.setLayoutParams(floatingActionButtonLayout);
-		});
 		
 		appBarLayout = findViewById(R.id.main_appbar);
 		
@@ -106,6 +102,16 @@ public class MainActivity extends AppCompatActivity {
 		
 		final InputMethodManager inputMethodManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
 		
+		searchBar = binding.searchField;
+		
+		searchBar.setOnStateChangeListener((final boolean open) -> {
+			closeSearchCallback.setEnabled(open);
+			invalidateOptionsMenu();
+		});
+		
+		onBackPressedDispatcher = getOnBackPressedDispatcher();
+		onBackPressedDispatcher.addCallback(this, closeSearchCallback);
+		
 		final AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(
 			R.id.navigation_website_entries, R.id.navigation_settings)
 			.build();
@@ -117,16 +123,19 @@ public class MainActivity extends AppCompatActivity {
 			appBarLayout.setExpanded(true, true);
 			bottomNavigationBehavior.slideIn(bottomNavigationView, true);
 			
-			final int destinationId = destination.getId();
-			appBarLayout.setLiftOnScrollTargetViewId(View.NO_ID);
+			currentDestinationId = destination.getId();
 			
-			if (destinationId == R.id.navigation_website_entries) {
-				button.setVisibility(View.VISIBLE);
-				floatingActionButtonBehavior.slideIn(button, true);
+			if (currentDestinationId == R.id.navigation_website_entries) {
 				appBarLayout.setLiftOnScrollTargetViewId(R.id.website_entries);
 			} else {
-				button.setVisibility(View.GONE);
+				appBarLayout.setLiftOnScrollTargetViewId(View.NO_ID);
+				
+				if (searchBar.isOpen()) {
+					searchBar.close();
+				}
 			}
+			
+			invalidateOptionsMenu();
 			
 			final View view = getCurrentFocus();
 			
@@ -136,6 +145,7 @@ public class MainActivity extends AppCompatActivity {
 			
 			final IBinder windowToken = view.getWindowToken();
 			inputMethodManager.hideSoftInputFromWindow(windowToken, 0);
+			view.clearFocus();
 		});
 		
 		final Window window = getWindow();
@@ -190,6 +200,35 @@ public class MainActivity extends AppCompatActivity {
 		preferences.unregisterOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener);
 		
 		super.onDestroy();
+	}
+	
+	@Override
+	public boolean onCreateOptionsMenu(final Menu menu) {
+		getMenuInflater().inflate(R.menu.main_toolbar_menu, menu);
+		return true;
+	}
+	
+	@Override
+	public boolean onPrepareOptionsMenu(final Menu menu) {
+		final MenuItem searchItem = menu.findItem(R.id.action_search);
+		searchItem.setVisible(currentDestinationId == R.id.navigation_website_entries && !searchBar.isOpen());
+		
+		return super.onPrepareOptionsMenu(menu);
+	}
+	
+	@Override
+	public boolean onOptionsItemSelected(final MenuItem item) {
+		if (item.getItemId() == R.id.action_search) {
+			appBarLayout.setExpanded(true, true);
+			searchBar.open();
+			return true;
+		}
+		
+		return super.onOptionsItemSelected(item);
+	}
+	
+	public EditText getSearchInput() {
+		return searchBar.getInput();
 	}
 	
 	@Override

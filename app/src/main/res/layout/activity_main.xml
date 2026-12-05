@@ -17,6 +17,63 @@
 			android:layout_height="wrap_content"
 			app:layout_scrollFlags="scroll|enterAlways|snap"
 			app:titleCentered="true" />
+
+		<com.amanoteam.kurt.widgets.SearchBar
+			android:id="@+id/search_field"
+			android:layout_width="match_parent"
+			android:layout_height="40dp"
+			android:layout_marginStart="11dp"
+			android:layout_marginEnd="11dp"
+			android:layout_marginTop="2dp"
+			android:layout_marginBottom="4dp"
+			android:background="@drawable/search_field_background"
+			android:visibility="gone"
+			app:layout_scrollFlags="scroll|enterAlways|snap" >
+
+			<EditText
+				android:id="@+id/search_input"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:background="@null"
+				android:gravity="start|center_vertical"
+				android:hint="@string/search"
+				android:imeOptions="actionSearch|flagNoExtractUi"
+				android:importantForAutofill="no"
+				android:inputType="text|textFilter"
+				android:maxLength="23"
+				android:maxLines="1"
+				android:paddingStart="48dp"
+				android:paddingEnd="48dp"
+				android:scrollHorizontally="true"
+				android:textColor="?attr/colorOnSurface"
+				android:textColorHint="?attr/colorOnSurfaceVariant"
+				android:textSize="15sp" />
+
+			<ImageView
+				android:id="@+id/search_icon"
+				android:layout_width="24dp"
+				android:layout_height="24dp"
+				android:layout_gravity="start|center_vertical"
+				android:layout_marginStart="12dp"
+				android:layout_marginEnd="12dp"
+				android:importantForAccessibility="no"
+				android:scaleType="center"
+				android:src="@drawable/search_field_icon"
+				app:tint="?attr/colorOnSurfaceVariant" />
+
+			<ImageView
+				android:id="@+id/search_close"
+				android:layout_width="24dp"
+				android:layout_height="24dp"
+				android:layout_gravity="end|center_vertical"
+				android:layout_marginStart="12dp"
+				android:layout_marginEnd="12dp"
+				android:background="?attr/selectableItemBackgroundBorderless"
+				android:contentDescription="@android:string/cancel"
+				android:scaleType="center"
+				android:src="@drawable/clear_icon"
+				app:tint="?attr/colorOnSurfaceVariant" />
+		</com.amanoteam.kurt.widgets.SearchBar>
 	</com.google.android.material.appbar.AppBarLayout>
 
 	<fragment
@@ -27,17 +84,6 @@
 			app:defaultNavHost="true"
 			app:navGraph="@navigation/mobile_navigation"
 			app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-	
-	<com.google.android.material.floatingactionbutton.FloatingActionButton
-		android:id="@+id/floating_action_button"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_gravity="bottom|end"
-		android:layout_marginEnd="16dp"
-		android:layout_marginBottom="16dp"
-		android:src="@drawable/search_icon"
-		app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
-		app:fabSize="normal" />
 	
 	<com.google.android.material.bottomnavigation.BottomNavigationView
 		android:id="@+id/bottom_navigation"
