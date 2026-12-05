@@ -39,6 +39,7 @@ jobs:
       run: |
         ndk-patch
     - name: Run update.sh
+      if: github.event_name == 'schedule'
       run: |
         bash tools/update.sh
     - name: Build Android project
